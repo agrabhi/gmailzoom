@@ -1,6 +1,6 @@
 // Reading Zoom for Gmail
-// Makes no network requests and never reads message text. The only thing it
-// stores is the zoom percentage, in chrome.storage.local on this device.
+// Makes no network requests and never reads message text. It stores only the
+// zoom percentage and any custom shortcuts, in chrome.storage.local.
 (() => {
   'use strict';
 
@@ -9,10 +9,12 @@
   const LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300];
   const DEFAULT = 100;
   const KEY = 'zoom';
-  const IS_MAC = navigator.platform.startsWith('Mac');
+  const SHORTCUTS_KEY = 'shortcuts';
+  const { ACTIONS, matches, label } = globalThis.readingZoomShortcuts;
   const root = document.documentElement;
 
   let zoom = DEFAULT;
+  let shortcuts = {};
   let pill = null;
 
   // ---------- finding the open email ----------
@@ -98,22 +100,10 @@
   // ---------- keyboard ----------
 
   function actionFor(e) {
-    if (e.shiftKey && e.key !== '+') return null;
-    const command = e.ctrlKey || (IS_MAC && e.metaKey);
-    if (!command) return null;
-    // On many keyboards AltGr reports as Ctrl+Alt and types characters.
-    if (!IS_MAC && e.getModifierState('AltGraph')) return null;
-
-    const is = (keys, codes) => keys.includes(e.key) || codes.includes(e.code);
-    if (is(['0'], ['Digit0', 'Numpad0'])) {
-      // Already at 100%: leave Ctrl+0 to Chrome's own page zoom.
-      if (!e.altKey && zoom === DEFAULT) return null;
-      return reset;
-    }
-    if (!e.altKey) return null;
-    if (is(['+', '='], ['Equal', 'NumpadAdd'])) return zoomIn;
-    if (is(['-'], ['Minus', 'NumpadSubtract'])) return zoomOut;
-    return null;
+    const action = ACTIONS.find((name) => matches(e, name, shortcuts[name]));
+    // Already at 100%: leave Ctrl+0 to Chrome's own page zoom.
+    if (action === 'reset' && zoom === DEFAULT && !e.altKey && /^(Digit|Numpad)0$/.test(e.code)) return null;
+    return { in: zoomIn, out: zoomOut, reset }[action] ?? null;
   }
 
   window.addEventListener(
@@ -166,20 +156,17 @@
       el.textContent = text;
       return el;
     };
-    const button = (className, text, label, action) => {
+    const button = (className, text, action) => {
       const el = make('button', className, text);
       el.type = 'button';
-      el.title = label;
-      el.setAttribute('aria-label', label);
       el.addEventListener('click', action);
       return el;
     };
-    const mod = IS_MAC ? '⌘⌥' : 'Ctrl+Alt+';
-    const out = button('step', '−', `Zoom out (${mod}−)`, zoomOut);
+    const out = button('step', '−', zoomOut);
     const level = make('span', 'level', '');
     level.setAttribute('role', 'status');
-    const into = button('step', '+', `Zoom in (${mod}+)`, zoomIn);
-    const back = button('reset', 'Reset', `Reset zoom (${IS_MAC ? '⌘0' : 'Ctrl+0'})`, reset);
+    const into = button('step', '+', zoomIn);
+    const back = button('reset', 'Reset', reset);
 
     const bar = make('div', 'pill', '');
     bar.setAttribute('role', 'group');
@@ -191,12 +178,21 @@
     return { host, out, level, into, back };
   }
 
+  function describe(el, name, action) {
+    const keys = shortcuts[action] === null ? '' : ` (${label(action, shortcuts[action])})`;
+    el.title = name + keys;
+    el.setAttribute('aria-label', name + keys);
+  }
+
   function updatePill() {
     if (!pill) return;
     pill.level.textContent = `${zoom}%`;
     pill.out.disabled = zoom === LEVELS[0];
     pill.into.disabled = zoom === LEVELS.at(-1);
     pill.back.disabled = zoom === DEFAULT;
+    describe(pill.out, 'Zoom out', 'out');
+    describe(pill.into, 'Zoom in', 'in');
+    describe(pill.back, 'Reset zoom', 'reset');
   }
 
   function placePill() {
@@ -237,14 +233,21 @@
   window.addEventListener('resize', schedule);
   schedule();
 
-  // ---------- saved level ----------
+  // ---------- saved settings ----------
 
-  chrome.storage.local.get(KEY).then((saved) => render(clean(saved[KEY])));
+  chrome.storage.local.get([KEY, SHORTCUTS_KEY]).then((saved) => {
+    shortcuts = saved[SHORTCUTS_KEY] ?? {};
+    render(clean(saved[KEY]));
+  });
   // Keep other open Gmail tabs in step.
   chrome.storage.onChanged.addListener((changes) => {
     if (changes[KEY]) {
       const next = clean(changes[KEY].newValue);
       if (next !== zoom) render(next);
+    }
+    if (changes[SHORTCUTS_KEY]) {
+      shortcuts = changes[SHORTCUTS_KEY].newValue ?? {};
+      updatePill();
     }
   });
 })();

@@ -10,6 +10,8 @@ A Chrome extension that zooms only the email you are reading, the way Google Doc
 | Zoom out | Ctrl+Alt+Minus | Cmd+Option+Minus |
 | Reset | Ctrl+0 or Ctrl+Alt+0 | Cmd+0 or Cmd+Option+0 |
 
+To change or turn off a shortcut, click the extension's icon in Chrome's toolbar. If you don't see it, look under the puzzle-piece icon.
+
 A pill at the bottom right of the open email has the same controls.
 
 - Levels run from 50% to 300%. The level is remembered and applies to every email.
@@ -26,7 +28,7 @@ A pill at the bottom right of the open email has the same controls.
 
 - It collects nothing and makes no network requests.
 - It does not read message text. It only finds and measures the message area.
-- It stores one number, the zoom percentage, with `chrome.storage.local`, which stays on the device.
+- It stores only the zoom percentage and any custom shortcuts, with `chrome.storage.local`, which stays on the device.
 - It runs only on `mail.google.com`. Its one permission is `storage`.
 
 The full policy is in [PRIVACY.md](PRIVACY.md).

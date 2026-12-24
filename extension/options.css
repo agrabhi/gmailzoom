@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #1f1f1f);
+  --text: light-dark(#1f1f1f, #e3e3e3);
+  --muted: light-dark(#5f6368, #aeb1b5);
+  --line: light-dark(#c4c7c5, #5b5e60);
+  --hover: light-dark(#eceff1, #303234);
+  --accent: light-dark(#0b57d0, #a8c7fa);
+  --error: light-dark(#b3261e, #f2b8b5);
+}
+body {
+  box-sizing: border-box; width: 340px; margin: 0 auto; padding: 18px 20px 14px;
+  background: var(--bg); color: var(--text);
+  font: 14px/1.4 Roboto, "Segoe UI", system-ui, sans-serif;
+}
+h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.hint { margin: 2px 0 14px; color: var(--muted); font-size: 13px; }
+.row { display: flex; align-items: center; gap: 4px; min-height: 42px; }
+.row .name { flex: 1; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+button:hover { background: var(--hover); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.keys { min-width: 148px; height: 34px; padding: 0 10px; border: 1px solid var(--line); font-weight: 500; }
+.keys.off { color: var(--muted); }
+.keys.recording { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--accent); }
+.clear { width: 30px; height: 34px; color: var(--muted); font-size: 17px; }
+.clear:disabled { visibility: hidden; }
+#message { min-height: 38px; margin: 8px 0 4px; font-size: 13px; color: var(--muted); }
+#message.error { color: var(--error); }
+.text { padding: 6px 10px; margin-left: -10px; color: var(--accent); font-weight: 500; }

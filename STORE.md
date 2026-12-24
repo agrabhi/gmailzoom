@@ -35,6 +35,7 @@
 > • Zoom out: Ctrl+Alt+Minus (Mac: Cmd+Option+Minus)
 > • Reset: Ctrl+0 (Mac: Cmd+0)
 > • Or use the control at the bottom right of the open email
+> • Click the extension's icon to set your own shortcuts
 >
 > GOOD TO KNOW
 > • Zooms from 50% to 300%
@@ -45,7 +46,7 @@
 > PRIVATE BY DESIGN
 > • Collects no data and makes no network requests
 > • Does not read the text of your emails
-> • Saves only your zoom percentage, on your device
+> • Saves only your zoom percentage and shortcuts, on your device
 >
 > Gmail is a trademark of Google LLC. This extension is not affiliated with or endorsed by Google.
 
@@ -69,7 +70,7 @@ Free, all regions. Start with **Unlisted**, then change to **Public** after a fe
 
 **Justification for `storage`:**
 
-> Saves the user's chosen zoom percentage on their device, so it still applies the next time they open an email. Nothing else is stored.
+> Saves the user's chosen zoom percentage and custom keyboard shortcuts on their device, so they still apply the next time they open Gmail. Nothing else is stored.
 
 **Justification for host access (`https://mail.google.com/*`):**
 
