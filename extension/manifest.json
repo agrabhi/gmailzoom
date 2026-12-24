@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reading Zoom for Gmail™",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zoom just the email you are reading, using keyboard shortcuts or an on-page control. Collects no data.",
   "minimum_chrome_version": "123",
   "icons": {
@@ -19,6 +19,7 @@
         "https://mail.google.com/*"
       ],
       "js": [
+        "levels.js",
         "shortcuts.js",
         "content.js"
       ],
@@ -29,8 +30,8 @@
     }
   ],
   "action": {
-    "default_title": "Reading Zoom settings",
-    "default_popup": "options.html"
+    "default_title": "Reading Zoom",
+    "default_popup": "popup.html"
   },
   "options_ui": {
     "page": "options.html",

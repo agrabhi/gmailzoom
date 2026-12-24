@@ -35,7 +35,8 @@
 > • Zoom out: Ctrl+Alt+Minus (Mac: Cmd+Option+Minus)
 > • Reset: Ctrl+0 (Mac: Cmd+0)
 > • Or use the control at the bottom right of the open email
-> • Click the extension's icon to set your own shortcuts
+> • Or click the extension's button in Chrome's toolbar
+> • Set your own shortcuts: right-click that button and choose Options
 >
 > GOOD TO KNOW
 > • Zooms from 50% to 300%

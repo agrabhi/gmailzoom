@@ -6,8 +6,7 @@
 
   // Gmail's message-body element. Keep in step with content.css.
   const MESSAGE_SELECTOR = '.a3s';
-  const LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300];
-  const DEFAULT = 100;
+  const { DEFAULT, MIN, MAX, clean, above, below } = globalThis.readingZoomLevels;
   const KEY = 'zoom';
   const SHORTCUTS_KEY = 'shortcuts';
   const { ACTIONS, matches, label } = globalThis.readingZoomShortcuts;
@@ -47,8 +46,6 @@
   }
 
   // ---------- zoom ----------
-
-  const clean = (value) => (LEVELS.includes(value) ? value : DEFAULT);
 
   function render(next) {
     const messages = visibleMessages();
@@ -93,8 +90,8 @@
     }
   }
 
-  const zoomIn = () => setZoom(LEVELS.find((level) => level > zoom) ?? zoom);
-  const zoomOut = () => setZoom(LEVELS.findLast((level) => level < zoom) ?? zoom);
+  const zoomIn = () => setZoom(above(zoom));
+  const zoomOut = () => setZoom(below(zoom));
   const reset = () => setZoom(DEFAULT);
 
   // ---------- keyboard ----------
@@ -187,8 +184,8 @@
   function updatePill() {
     if (!pill) return;
     pill.level.textContent = `${zoom}%`;
-    pill.out.disabled = zoom === LEVELS[0];
-    pill.into.disabled = zoom === LEVELS.at(-1);
+    pill.out.disabled = zoom === MIN;
+    pill.into.disabled = zoom === MAX;
     pill.back.disabled = zoom === DEFAULT;
     describe(pill.out, 'Zoom out', 'out');
     describe(pill.into, 'Zoom in', 'in');
@@ -239,7 +236,7 @@
     shortcuts = saved[SHORTCUTS_KEY] ?? {};
     render(clean(saved[KEY]));
   });
-  // Keep other open Gmail tabs in step.
+  // Follow changes made in the toolbar menu, settings or another Gmail tab.
   chrome.storage.onChanged.addListener((changes) => {
     if (changes[KEY]) {
       const next = clean(changes[KEY].newValue);
