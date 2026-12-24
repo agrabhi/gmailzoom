@@ -1,6 +1,20 @@
-# Chrome Web Store submission
+# Publishing Reading Zoom for Gmail™ to the Chrome Web Store
 
-Copy each part into the matching field in the developer dashboard.
+## One-time setup
+
+1. **Developer account.** Open https://chrome.google.com/webstore/devconsole, accept the agreement and pay the one-time registration fee. 2-Step Verification must be on for the Google account.
+2. **Publisher name.** On the **Account** page, set the publisher name to **Tambark Creek Solutions**, the same as Quadrant in the Microsoft Store.
+3. **Contact email.** Add one and verify it. It is shown publicly on the listing.
+4. **Trader status.** Declare trader or non-trader.
+
+## Each release
+
+1. Raise `version` in `extension/manifest.json`.
+2. Zip the contents of `extension` so that `manifest.json` is at the top level of the zip.
+3. In the dashboard, choose **New item** the first time, or open the item and upload a new package.
+4. Fill in the sections below (mostly the first time only), then choose **Submit for review**.
+
+# Submission answers
 
 ## Store listing
 
@@ -38,8 +52,14 @@ Copy each part into the matching field in the developer dashboard.
 **Images:**
 
 - Store icon: `extension/icons/icon128.png`
-- Small promo tile: `store/small-promo-tile-440x280.png`
+- Small promo tile (optional): `store/small-promo-tile-440x280.png`
 - Screenshot, 1280x800: take this in Gmail with the extension running (see below)
+
+**Support URL:** https://github.com/agrabhi/gmailzoom/issues
+
+## Distribution
+
+Free, all regions. Start with **Unlisted**, then change to **Public** after a few people have used it.
 
 ## Privacy practices
 
@@ -59,7 +79,7 @@ Copy each part into the matching field in the developer dashboard.
 
 **Data usage:** leave every data type unticked, then tick the three certifications after reading them.
 
-**Privacy policy URL:** the public web address of `PRIVACY.md`.
+**Privacy policy URL:** https://github.com/agrabhi/gmailzoom/blob/main/PRIVACY.md
 
 ## Test instructions for reviewers
 
