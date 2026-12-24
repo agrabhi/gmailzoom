@@ -1,36 +1,51 @@
-// The toolbar menu. It only changes the saved zoom level; open Gmail tabs
-// notice the change and apply it, so no access to tabs is needed.
+// The toolbar menu, modeled on the Google Docs zoom box. It only changes the
+// saved zoom level; open Gmail tabs notice the change and apply it, so no
+// access to tabs is needed.
 (() => {
   'use strict';
 
-  const { DEFAULT, MIN, MAX, clean, above, below } = globalThis.readingZoomLevels;
-  const { ACTIONS, label } = globalThis.readingZoomShortcuts;
-  const byId = (id) => document.getElementById(id);
-  let zoom = DEFAULT;
+  const { MIN, MAX, FIT, MENU, clean, text } = globalThis.readingZoomLevels;
+  const current = document.getElementById('current');
+  const menu = document.getElementById('menu');
+  let level;
 
-  function render() {
-    byId('level').textContent = `${zoom}%`;
-    byId('in').disabled = zoom === MAX;
-    byId('out').disabled = zoom === MIN;
-    byId('reset').disabled = zoom === DEFAULT;
+  async function choose(next) {
+    await chrome.storage.local.set({ zoom: next });
+    window.close();
   }
 
-  function set(next) {
-    zoom = next;
-    render();
-    chrome.storage.local.set({ zoom });
+  function typed() {
+    if (/^\s*fit\s*$/i.test(current.value)) return FIT;
+    const number = Math.round(parseFloat(current.value));
+    return Number.isNaN(number) ? level : Math.min(MAX, Math.max(MIN, number));
   }
 
-  byId('in').addEventListener('click', () => set(above(zoom)));
-  byId('out').addEventListener('click', () => set(below(zoom)));
-  byId('reset').addEventListener('click', () => set(DEFAULT));
+  current.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') choose(typed());
+  });
+  document.getElementById('close').addEventListener('click', () => window.close());
 
-  chrome.storage.local.get(['zoom', 'shortcuts']).then((saved) => {
-    zoom = clean(saved.zoom);
-    for (const action of ACTIONS) {
-      const shortcut = saved.shortcuts?.[action];
-      byId(action).querySelector('kbd').textContent = shortcut === null ? '' : label(action, shortcut);
+  document.addEventListener('keydown', (e) => {
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    const stops = [current, ...menu.querySelectorAll('button')];
+    const next = stops.indexOf(document.activeElement) + move;
+    stops[(next + stops.length) % stops.length].focus();
+  });
+
+  chrome.storage.local.get('zoom').then((saved) => {
+    level = clean(saved.zoom);
+    current.value = text(level);
+    for (const option of [FIT, ...MENU]) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.textContent = text(option);
+      if (option === level) item.setAttribute('aria-current', 'true');
+      item.addEventListener('click', () => choose(option));
+      menu.append(item);
+      if (option === FIT) menu.append(document.createElement('hr'));
     }
-    render();
+    current.select();
   });
 })();

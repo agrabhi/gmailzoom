@@ -10,7 +10,9 @@ A Chrome extension that zooms only the email you are reading, the way Google Doc
 | Zoom out | Ctrl+Alt+Minus | Cmd+Option+Minus |
 | Reset | Ctrl+0 or Ctrl+Alt+0 | Cmd+0 or Cmd+Option+0 |
 
-A pill at the bottom right of the open email has the same controls, and so does the extension's button in Chrome's toolbar.
+A pill at the bottom right of the open email has the same controls.
+
+The extension's button in Chrome's toolbar opens a zoom box like the one in Google Docs. Type any percentage from 50 to 300, or pick one from the list. **Fit** shrinks an email that is too wide for the pane until all of it shows.
 
 To change or turn off a shortcut, open `chrome://extensions`, choose **Details** on Reading Zoom, then **Extension options**. Right-clicking the toolbar button and choosing **Options** opens the same page.
 

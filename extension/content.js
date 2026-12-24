@@ -6,7 +6,7 @@
 
   // Gmail's message-body element. Keep in step with content.css.
   const MESSAGE_SELECTOR = '.a3s';
-  const { DEFAULT, MIN, MAX, clean, above, below } = globalThis.readingZoomLevels;
+  const { DEFAULT, MIN, MAX, FIT, clean, above, below, text } = globalThis.readingZoomLevels;
   const KEY = 'zoom';
   const SHORTCUTS_KEY = 'shortcuts';
   const { ACTIONS, matches, label } = globalThis.readingZoomShortcuts;
@@ -47,6 +47,52 @@
 
   // ---------- zoom ----------
 
+  // Fit shrinks an email that is wider than the pane until it all shows.
+  // Emails that already fit stay at 100%.
+  const fits = new WeakMap(); // message -> { width, scale, overflow }
+
+  function fit(el) {
+    const width = Math.round(el.getBoundingClientRect().width);
+    let state = fits.get(el);
+    if (state?.width !== width) {
+      // New email, or the pane changed size: measure again from 100%.
+      state = { width, scale: 1, overflow: Infinity };
+      fits.set(el, state);
+      el.style.setProperty('--reading-zoom', '1');
+    }
+    // Shrinking can take a few passes, as text wraps differently each time.
+    for (let pass = 0; pass < 4; pass++) {
+      const overflow = el.scrollWidth / el.clientWidth;
+      if (el.scrollWidth <= el.clientWidth + 1) {
+        state.overflow = Infinity;
+        return;
+      }
+      // Some layouts overflow at any size, so shrinking them is no help.
+      const helps = overflow < state.overflow - 0.005;
+      const scale = helps ? Math.max(0.3, Math.floor((state.scale / overflow) * 1000) / 1000) : 1;
+      if (scale === state.scale) return;
+      state.scale = scale;
+      state.overflow = helps ? overflow : 0;
+      el.style.setProperty('--reading-zoom', String(scale));
+      if (!helps) return;
+    }
+  }
+
+  const fitAll = () => visibleMessages().forEach(fit);
+
+  function clearFit() {
+    for (const el of document.querySelectorAll(MESSAGE_SELECTOR)) {
+      if (fits.delete(el)) el.style.removeProperty('--reading-zoom');
+    }
+  }
+
+  // The size on screen now, so stepping from Fit starts from what you see.
+  function percent() {
+    if (zoom !== FIT) return zoom;
+    const [message] = visibleMessages();
+    return Math.round((fits.get(message)?.scale ?? 1) * 100);
+  }
+
   function render(next) {
     const messages = visibleMessages();
     const scroller = messages.length ? scrollerOf(messages[0]) : null;
@@ -65,12 +111,14 @@
     }
 
     zoom = next;
+    clearFit();
     if (zoom === DEFAULT) {
       root.removeAttribute('data-reading-zoom');
       root.style.removeProperty('--reading-zoom');
     } else {
-      root.style.setProperty('--reading-zoom', String(zoom / 100));
+      root.style.setProperty('--reading-zoom', zoom === FIT ? '1' : String(zoom / 100));
       root.setAttribute('data-reading-zoom', '');
+      if (zoom === FIT) fitAll();
     }
 
     if (anchor) {
@@ -90,8 +138,8 @@
     }
   }
 
-  const zoomIn = () => setZoom(above(zoom));
-  const zoomOut = () => setZoom(below(zoom));
+  const zoomIn = () => setZoom(above(percent()));
+  const zoomOut = () => setZoom(below(percent()));
   const reset = () => setZoom(DEFAULT);
 
   // ---------- keyboard ----------
@@ -183,7 +231,7 @@
 
   function updatePill() {
     if (!pill) return;
-    pill.level.textContent = `${zoom}%`;
+    pill.level.textContent = text(zoom);
     pill.out.disabled = zoom === MIN;
     pill.into.disabled = zoom === MAX;
     pill.back.disabled = zoom === DEFAULT;
@@ -204,10 +252,11 @@
       updatePill();
     }
     if (!pill.host.isConnected) document.body.append(pill.host);
+    if (zoom === FIT) fitAll();
     const pane = visibleRect(scrollerOf(message));
-    const fits = pane.right - pane.left > 220 && pane.bottom - pane.top > 100;
+    const roomy = pane.right - pane.left > 220 && pane.bottom - pane.top > 100;
     const style = pill.host.style;
-    style.display = fits ? 'block' : 'none';
+    style.display = roomy ? 'block' : 'none';
     style.right = `${Math.round(root.clientWidth - pane.right + 20)}px`;
     style.bottom = `${Math.round(window.innerHeight - pane.bottom + 16)}px`;
   }
@@ -228,6 +277,8 @@
     attributeFilter: ['style', 'class'],
   });
   window.addEventListener('resize', schedule);
+  // Images can widen an email when they arrive.
+  window.addEventListener('load', schedule, true);
   schedule();
 
   // ---------- saved settings ----------

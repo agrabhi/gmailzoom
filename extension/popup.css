@@ -1,17 +1,22 @@
 :root { color-scheme: light dark; }
 body {
-  box-sizing: border-box; width: 230px; margin: 0; padding: 6px;
+  box-sizing: border-box; width: 112px; margin: 0; padding: 8px 0;
   background: light-dark(#fff, #1f1f1f); color: light-dark(#1f1f1f, #e3e3e3);
-  font: 14px/1.4 Roboto, "Segoe UI", system-ui, sans-serif;
+  font: 14px/20px "Google Sans", Roboto, "Segoe UI", system-ui, sans-serif;
 }
-.head, button { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
-.head { height: 32px; margin: 0; font-weight: 600; }
-#level { font-variant-numeric: tabular-nums; }
-button {
-  width: 100%; height: 36px; border: 0; border-radius: 8px;
-  background: none; color: inherit; font: inherit; cursor: pointer;
+button, input { font: inherit; color: inherit; border: 0; background: none; outline: 0; }
+button { cursor: pointer; }
+.box {
+  display: flex; margin: 0 8px 8px; height: 32px; box-sizing: border-box;
+  border: 2px solid light-dark(#0b57d0, #a8c7fa); border-radius: 4px;
 }
-button:hover:enabled { background: light-dark(#eceff1, #303234); }
-button:focus-visible { outline: 2px solid light-dark(#0b57d0, #a8c7fa); outline-offset: -2px; }
-button:disabled { opacity: .45; cursor: default; }
-kbd { font: inherit; font-size: 12px; color: light-dark(#5f6368, #aeb1b5); }
+#current { flex: 1; min-width: 0; padding: 0 0 0 8px; }
+#close { width: 26px; padding: 0; }
+#close::before {
+  content: ""; display: block; margin: auto; width: 0;
+  border: 4px solid transparent; border-top-width: 0; border-bottom: 5px solid currentColor;
+}
+#menu button { display: block; width: 100%; height: 32px; padding: 0 0 0 18px; text-align: left; }
+#menu button:hover, #menu button:focus-visible, #close:hover, #close:focus-visible { background: light-dark(#eceff1, #303234); }
+#menu button[aria-current] { background: light-dark(#d3e3fd, #004a77); }
+hr { margin: 8px 0; border: 0; border-top: 1px solid light-dark(#c7c7c7, #444746); }

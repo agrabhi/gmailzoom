@@ -35,11 +35,12 @@
 > • Zoom out: Ctrl+Alt+Minus (Mac: Cmd+Option+Minus)
 > • Reset: Ctrl+0 (Mac: Cmd+0)
 > • Or use the control at the bottom right of the open email
-> • Or click the extension's button in Chrome's toolbar
+> • Or click the extension's button in Chrome's toolbar and type or pick a zoom level
 > • Set your own shortcuts: right-click that button and choose Options
 >
 > GOOD TO KNOW
 > • Zooms from 50% to 300%
+> • Fit shrinks emails that are too wide for the screen
 > • Remembers your zoom level and applies it to every email
 > • Keeps your place in the email when you zoom
 > • When the email is at 100%, Ctrl+0 resets Chrome's page zoom as usual
