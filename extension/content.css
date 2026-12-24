@@ -1,0 +1,12 @@
+/* .a3s is Gmail's message-body element. If Gmail ever renames it, change it
+   here and in MESSAGE_SELECTOR in content.js. */
+html[data-reading-zoom] .a3s {
+  zoom: var(--reading-zoom) !important;
+  /* Wide newsletters scroll sideways instead of being cut off. */
+  overflow-x: auto !important;
+}
+
+/* A message body nested in another must not be zoomed twice. */
+html[data-reading-zoom] .a3s .a3s {
+  zoom: 1 !important;
+}
