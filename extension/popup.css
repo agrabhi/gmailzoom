@@ -20,7 +20,11 @@ button { cursor: pointer; }
 #menu button:hover, #menu button:focus-visible, #close:hover, #close:focus-visible { background: light-dark(#eceff1, #303234); }
 #menu button[aria-current] { background: light-dark(#d3e3fd, #004a77); }
 hr { margin: 8px 0; border: 0; border-top: 1px solid light-dark(#c7c7c7, #444746); }
-.note { display: none; margin: 4px 14px; }
-.unsupported { width: 230px; }
+.note { display: none; margin: 8px 12px 4px; font-size: 12px; line-height: 16px; }
+
+/* On other sites the menu is grayed out. */
+.unsupported { width: 160px; }
 .unsupported .note { display: block; }
-.unsupported .box, .unsupported #menu { display: none; }
+.unsupported .box { border-color: light-dark(#c7c7c7, #444746); }
+.unsupported #current, .unsupported #menu button { color: light-dark(#a9acb0, #6b6e72); cursor: default; }
+.unsupported #menu button:hover { background: none; }

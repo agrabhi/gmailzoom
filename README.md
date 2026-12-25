@@ -17,7 +17,7 @@ Works on:
 
 A pill at the bottom right of the open email or chat has the same controls.
 
-The extension's button in Chrome's toolbar opens a zoom box like the one in Google Docs. Type any percentage from 50 to 300, or pick one from the list. In Gmail, **Fit** shrinks an email that is too wide for the pane until all of it shows.
+The extension's button in Chrome's toolbar opens a zoom box like the one in Google Docs. Type any percentage from 50 to 300, or pick one from the list. It changes only the site you are on, and is grayed out on any other site. In Gmail, **Fit** shrinks an email that is too wide for the pane until all of it shows.
 
 To change or turn off a shortcut, open `chrome://extensions`, choose **Details** on Reading Zoom, then **Extension options**. Right-clicking the toolbar button and choosing **Options** opens the same page.
 

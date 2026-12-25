@@ -48,23 +48,26 @@
 
   async function start() {
     const site = await currentSite();
-    if (!site) {
+    if (site) {
+      ({ key, canFit } = site);
+      level = clean((await chrome.storage.local.get(key))[key]);
+    } else {
+      level = clean();
       document.body.className = 'unsupported';
-      return;
+      current.disabled = true;
     }
-    ({ key, canFit } = site);
-    level = clean((await chrome.storage.local.get(key))[key]);
     current.value = text(level);
     for (const option of canFit ? [FIT, ...MENU] : MENU) {
       const item = document.createElement('button');
       item.type = 'button';
       item.textContent = text(option);
-      if (option === level) item.setAttribute('aria-current', 'true');
+      item.disabled = !site;
+      if (site && option === level) item.setAttribute('aria-current', 'true');
       item.addEventListener('click', () => choose(option));
       menu.append(item);
       if (option === FIT) menu.append(document.createElement('hr'));
     }
-    current.select();
+    if (site) current.select();
   }
 
   start();

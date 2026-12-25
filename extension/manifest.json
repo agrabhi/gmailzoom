@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reading Zoom for Email and AI Chat",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Zoom just the email or chat you are reading in Gmail, Claude, ChatGPT and Gemini. Collects no data.",
   "minimum_chrome_version": "123",
   "icons": {
