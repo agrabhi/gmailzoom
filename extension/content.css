@@ -21,3 +21,9 @@ html[data-reading-zoom="chatgpt"] :is([data-turn-transcript], [data-message-auth
 html[data-reading-zoom="gemini"] :is(message-content, user-query-content) :is(message-content, user-query-content) {
   zoom: 1 !important;
 }
+
+/* Let the text column grow with the zoom, up to the width of the page.
+   content.js marks the column and records its normal width. */
+html[data-reading-zoom] [data-reading-zoom-column] {
+  max-width: calc(var(--reading-zoom-column) * max(1, var(--reading-zoom))) !important;
+}

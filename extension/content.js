@@ -94,6 +94,23 @@
     return Math.round((fits.get(message)?.scale ?? 1) * 100);
   }
 
+  // Marks the fixed-width column around the messages, so content.css can widen
+  // it. It is the nearest wrapper with a maximum width in pixels.
+  function markColumn() {
+    if (!site.widen) return;
+    const [message] = visibleMessages();
+    const scroller = message && scrollerOf(message);
+    for (let el = message?.parentElement; el && el !== scroller; el = el.parentElement) {
+      if (el.hasAttribute('data-reading-zoom-column')) return;
+      const { maxWidth } = getComputedStyle(el);
+      if (/^[\d.]+px$/.test(maxWidth) && parseFloat(maxWidth) >= 400) {
+        el.style.setProperty('--reading-zoom-column', maxWidth);
+        el.setAttribute('data-reading-zoom-column', '');
+        return;
+      }
+    }
+  }
+
   // Fit is only offered where the site supports it.
   const allowed = (value) => (value === FIT && !site.canFit ? DEFAULT : clean(value));
 
@@ -114,6 +131,7 @@
       }
     }
 
+    markColumn();
     zoom = next;
     clearFit();
     if (zoom === DEFAULT) {
@@ -283,6 +301,7 @@
       updatePill();
     }
     if (!pill.host.isConnected) document.body.append(pill.host);
+    markColumn();
     if (zoom === FIT) fitAll();
     const scroller = scrollerOf(message);
     const pane = visibleRect(scroller);
