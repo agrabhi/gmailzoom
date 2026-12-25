@@ -8,7 +8,7 @@ html[data-reading-zoom="gmail"] .a3s {
 }
 
 /* Claude, ChatGPT and Gemini */
-html[data-reading-zoom="claude"] :is([data-testid="user-message"], .font-claude-response, .font-claude-message),
+html[data-reading-zoom="claude"] :is([data-testid="user-message"], .font-claude-response, [data-testid="assistant-message"] :is(.prose, .standard-markdown, .progressive-markdown)),
 html[data-reading-zoom="chatgpt"] :is([data-turn-transcript], [data-message-author-role]),
 html[data-reading-zoom="gemini"] :is(message-content, user-query-content) {
   zoom: var(--reading-zoom) !important;
@@ -16,7 +16,7 @@ html[data-reading-zoom="gemini"] :is(message-content, user-query-content) {
 
 /* A message area nested in another must not be zoomed twice. */
 html[data-reading-zoom="gmail"] .a3s .a3s,
-html[data-reading-zoom="claude"] :is([data-testid="user-message"], .font-claude-response, .font-claude-message) :is([data-testid="user-message"], .font-claude-response, .font-claude-message),
+html[data-reading-zoom="claude"] :is([data-testid="user-message"], .font-claude-response, [data-testid="assistant-message"] :is(.prose, .standard-markdown, .progressive-markdown)) :is([data-testid="user-message"], .font-claude-response, [data-testid="assistant-message"] :is(.prose, .standard-markdown, .progressive-markdown)),
 html[data-reading-zoom="chatgpt"] :is([data-turn-transcript], [data-message-author-role]) :is([data-turn-transcript], [data-message-author-role]),
 html[data-reading-zoom="gemini"] :is(message-content, user-query-content) :is(message-content, user-query-content) {
   zoom: 1 !important;
@@ -26,4 +26,12 @@ html[data-reading-zoom="gemini"] :is(message-content, user-query-content) :is(me
    content.js marks the column and records its normal width. */
 html[data-reading-zoom] [data-reading-zoom-column] {
   max-width: calc(var(--reading-zoom-column) * max(1, var(--reading-zoom))) !important;
+}
+
+/* Claude sets its column width with a variable instead. */
+html[data-reading-zoom="claude"] [data-testid="chat-column"][data-reading-zoom-transcript] {
+  --transcript-width: min(
+    calc(var(--reading-zoom-transcript) * max(1, var(--reading-zoom))),
+    calc(var(--reading-zoom-pane) - 3rem)
+  ) !important;
 }

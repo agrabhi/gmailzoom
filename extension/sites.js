@@ -17,8 +17,13 @@ globalThis.readingZoomSite = (() => {
     'claude.ai': {
       id: 'claude',
       key: 'zoom-claude',
-      messages: '[data-testid="user-message"], .font-claude-response, .font-claude-message',
-      composer: 'fieldset, [data-testid="chat-input"]',
+      // The class .font-claude-response is the layout from before October 2026.
+      messages:
+        '[data-testid="user-message"], .font-claude-response, ' +
+        '[data-testid="assistant-message"] :is(.prose, .standard-markdown, .progressive-markdown)',
+      composer: '[data-chat-input-container], fieldset, [data-testid="chat-input"]',
+      // Claude sizes this column with one variable, --transcript-width.
+      column: '[data-testid="chat-column"]',
       widen: true,
     },
     'chatgpt.com': {

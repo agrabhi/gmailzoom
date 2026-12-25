@@ -98,6 +98,19 @@
   // it. It is the nearest wrapper with a maximum width in pixels.
   function markColumn() {
     if (!site.widen) return;
+    const column = site.column && document.querySelector(site.column);
+    if (column) {
+      if (!column.hasAttribute('data-reading-zoom-transcript')) {
+        const width = getComputedStyle(column).getPropertyValue('--transcript-width').trim();
+        column.style.setProperty('--reading-zoom-transcript', width || '48rem');
+        column.setAttribute('data-reading-zoom-transcript', '');
+      }
+      const pane = `${column.parentElement.clientWidth}px`;
+      if (column.style.getPropertyValue('--reading-zoom-pane') !== pane) {
+        column.style.setProperty('--reading-zoom-pane', pane);
+      }
+      return;
+    }
     const [message] = visibleMessages();
     const scroller = message && scrollerOf(message);
     for (let el = message?.parentElement; el && el !== scroller; el = el.parentElement) {
@@ -150,8 +163,8 @@
         scroller.scrollTop += r.top + anchor.ratio * r.height - anchor.middle;
       };
       restore();
-      // ChatGPT resizes its messages a moment later, so settle once more.
-      if (site.id === 'chatgpt') requestAnimationFrame(() => requestAnimationFrame(restore));
+      // ChatGPT and Claude resize their rows a moment later, so settle once more.
+      if (site.widen) requestAnimationFrame(() => requestAnimationFrame(restore));
     }
     updatePill();
   }
