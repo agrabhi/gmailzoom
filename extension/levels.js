@@ -1,4 +1,4 @@
-// Zoom levels, shared by the Gmail page (content.js) and the toolbar menu
+// Zoom levels, shared by the page (content.js) and the toolbar menu
 // (popup.js). A level is a whole percentage from MIN to MAX, or FIT.
 globalThis.readingZoomLevels = (() => {
   'use strict';

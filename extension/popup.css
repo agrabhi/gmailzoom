@@ -20,3 +20,7 @@ button { cursor: pointer; }
 #menu button:hover, #menu button:focus-visible, #close:hover, #close:focus-visible { background: light-dark(#eceff1, #303234); }
 #menu button[aria-current] { background: light-dark(#d3e3fd, #004a77); }
 hr { margin: 8px 0; border: 0; border-top: 1px solid light-dark(#c7c7c7, #444746); }
+.note { display: none; margin: 4px 14px; }
+.unsupported { width: 230px; }
+.unsupported .note { display: block; }
+.unsupported .box, .unsupported #menu { display: none; }

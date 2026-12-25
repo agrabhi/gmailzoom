@@ -1,12 +1,23 @@
-/* .a3s is Gmail's message-body element. If Gmail ever renames it, change it
-   here and in MESSAGE_SELECTOR in content.js. */
-html[data-reading-zoom] .a3s {
+/* Keep these selectors in step with sites.js. */
+
+/* Gmail */
+html[data-reading-zoom="gmail"] .a3s {
   zoom: var(--reading-zoom) !important;
   /* Wide newsletters scroll sideways instead of being cut off. */
   overflow-x: auto !important;
 }
 
-/* A message body nested in another must not be zoomed twice. */
-html[data-reading-zoom] .a3s .a3s {
+/* Claude, ChatGPT and Gemini */
+html[data-reading-zoom="claude"] :is([data-testid="user-message"], .font-claude-response, .font-claude-message),
+html[data-reading-zoom="chatgpt"] :is([data-turn-transcript], [data-message-author-role]),
+html[data-reading-zoom="gemini"] :is(message-content, user-query-content) {
+  zoom: var(--reading-zoom) !important;
+}
+
+/* A message area nested in another must not be zoomed twice. */
+html[data-reading-zoom="gmail"] .a3s .a3s,
+html[data-reading-zoom="claude"] :is([data-testid="user-message"], .font-claude-response, .font-claude-message) :is([data-testid="user-message"], .font-claude-response, .font-claude-message),
+html[data-reading-zoom="chatgpt"] :is([data-turn-transcript], [data-message-author-role]) :is([data-turn-transcript], [data-message-author-role]),
+html[data-reading-zoom="gemini"] :is(message-content, user-query-content) :is(message-content, user-query-content) {
   zoom: 1 !important;
 }

@@ -86,7 +86,7 @@
       if (why) return say(why, true);
       const clash = ACTIONS.find((a) => a !== recording && matches(e, a, saved[a]));
       if (clash) return say(`${NAMES[clash]} already uses that. Try another.`, true);
-      save({ ...saved, [recording]: fromEvent(e) }, 'Saved. It works in open Gmail tabs right away.');
+      save({ ...saved, [recording]: fromEvent(e) }, 'Saved. It works in open tabs right away.');
     },
     true
   );

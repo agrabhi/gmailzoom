@@ -1,21 +1,23 @@
 // The toolbar menu, modeled on the Google Docs zoom box. It only changes the
-// saved zoom level; open Gmail tabs notice the change and apply it, so no
-// access to tabs is needed.
+// saved zoom level for the site in the current tab; open tabs notice the change
+// and apply it, so no extra permission is needed.
 (() => {
   'use strict';
 
   const { MIN, MAX, FIT, MENU, clean, text } = globalThis.readingZoomLevels;
   const current = document.getElementById('current');
   const menu = document.getElementById('menu');
+  let canFit = false;
   let level;
+  let key;
 
   async function choose(next) {
-    await chrome.storage.local.set({ zoom: next });
+    await chrome.storage.local.set({ [key]: next });
     window.close();
   }
 
   function typed() {
-    if (/^\s*fit\s*$/i.test(current.value)) return FIT;
+    if (canFit && /^\s*fit\s*$/i.test(current.value)) return FIT;
     const number = Math.round(parseFloat(current.value));
     return Number.isNaN(number) ? level : Math.min(MAX, Math.max(MIN, number));
   }
@@ -34,10 +36,26 @@
     stops[(next + stops.length) % stops.length].focus();
   });
 
-  chrome.storage.local.get('zoom').then((saved) => {
-    level = clean(saved.zoom);
+  // Asks the page itself, which answers only on a site we support.
+  async function currentSite() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    try {
+      return await chrome.tabs.sendMessage(tab.id, 'site');
+    } catch {
+      return null;
+    }
+  }
+
+  async function start() {
+    const site = await currentSite();
+    if (!site) {
+      document.body.className = 'unsupported';
+      return;
+    }
+    ({ key, canFit } = site);
+    level = clean((await chrome.storage.local.get(key))[key]);
     current.value = text(level);
-    for (const option of [FIT, ...MENU]) {
+    for (const option of canFit ? [FIT, ...MENU] : MENU) {
       const item = document.createElement('button');
       item.type = 'button';
       item.textContent = text(option);
@@ -47,5 +65,7 @@
       if (option === FIT) menu.append(document.createElement('hr'));
     }
     current.select();
-  });
+  }
+
+  start();
 })();

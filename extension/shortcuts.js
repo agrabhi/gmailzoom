@@ -1,4 +1,4 @@
-// Shortcut matching, shared by the Gmail page (content.js) and the settings
+// Shortcut matching, shared by the page (content.js) and the settings
 // panel (options.js).
 //
 // A saved shortcut is one of:
@@ -83,7 +83,7 @@ globalThis.readingZoomShortcuts = (() => {
       return IS_MAC ? 'Include ⌘, ⌥ or ⌃.' : 'Include Ctrl or Alt.';
     }
     if (main && !e.altKey && /^(Key[ACVXYZBIUK]|Enter|NumpadEnter)$/.test(e.code)) {
-      return 'Gmail needs that one for writing email. Try another.';
+      return 'That one is needed for writing. Try another.';
     }
     return '';
   }
