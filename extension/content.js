@@ -282,13 +282,26 @@
     describe(pill.back, 'Reset zoom', 'reset');
   }
 
+  // Reads any CSS color, including newer forms such as oklch(), by painting it.
+  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const shades = new Map(); // color -> true if dark, false if light, null if see-through
+
+  function shade(color) {
+    if (!shades.has(color)) {
+      pixel.clearRect(0, 0, 1, 1);
+      pixel.fillStyle = color;
+      pixel.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+      shades.set(color, a < 128 ? null : 0.3 * r + 0.59 * g + 0.11 * b < 128);
+    }
+    return shades.get(color);
+  }
+
   // Whether the page behind the pill is dark.
   function isDark(el) {
     for (; el; el = el.parentElement) {
-      const [r, g, b, a = 1] = (getComputedStyle(el).backgroundColor.match(/^rgba?\((.*)\)/)?.[1] ?? '')
-        .split(/[,/ ]+/)
-        .map(Number);
-      if (b !== undefined && a > 0.5) return 0.3 * r + 0.59 * g + 0.11 * b < 128;
+      const dark = shade(getComputedStyle(el).backgroundColor);
+      if (dark !== null) return dark;
     }
     return getComputedStyle(root).colorScheme === 'dark';
   }
@@ -323,7 +336,7 @@
     style.display = roomy ? 'block' : 'none';
     style.right = `${Math.round(root.clientWidth - pane.right + 20)}px`;
     style.bottom = `${Math.round(window.innerHeight - pane.bottom + lift(pane, pill.host.offsetWidth))}px`;
-    pill.host.toggleAttribute('data-dark', isDark(scroller));
+    pill.host.toggleAttribute('data-dark', isDark(scroller === document.scrollingElement ? document.body : scroller));
   }
 
   // These sites change the page constantly, so checks are throttled.
